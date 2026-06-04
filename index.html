@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html><head><script src="//www.google.com/jsapi"></script><script>window.parent.maeExportApis_();</script>
+
+
+  <base target="_top">
+  <meta charset="UTF-8">
+  <title>Control de Facturación V3.2.3</title>
+
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --panel2: #f8fafc;
+      --text: #122033;
+      --muted: #667085;
+      --line: #dbe3f0;
+      --primary: #2563eb;
+      --primary2: #1d4ed8;
+      --danger: #dc2626;
+      --ok: #16a34a;
+      --warn: #f59e0b;
+      --dark: #0f172a;
+      --shadow: 0 10px 32px rgba(15, 23, 42, .08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #08111f 0%, #16233a 100%);
+      color: white;
+      padding: 18px 22px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: .2px;
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      color: #b9c5d8;
+      font-size: 13px;
+    }
+
+    .top-actions {
+      display: grid;
+      grid-template-columns: 260px auto auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .wrap {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 15px;
+      cursor: pointer;
+      font-weight: 800;
+      background: var(--primary);
+      color: white;
+      transition: .15s;
+      white-space: nowrap;
+    }
+
+    button:hover { transform: translateY(-1px); background: var(--primary2); }
+    button.secondary { background: #e8edf5; color: #111827; }
+    button.secondary:hover { background: #dce3ee; }
+    button.ghost { background: transparent; color: #d9e5fb; border: 1px solid rgba(255,255,255,.18); }
+    button.ok { background: var(--ok); }
+    button.danger { background: var(--danger); }
+
+    button.mini {
+      padding: 4px 7px;
+      border-radius: 8px;
+      font-size: 11px;
+      margin-left: 5px;
+      background:#edf2f7;
+      color:#111827;
+      font-weight: 700;
+    }
+
+    input, select, textarea {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      width: 100%;
+      background: white;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #93b4ff;
+      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 4px 0 16px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      color: #111827;
+      border: 1px solid var(--line);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      min-height: 82px;
+    }
+
+    .metric .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .3px;
+    }
+
+    .metric .value {
+      font-size: 26px;
+      font-weight: 900;
+      margin-top: 8px;
+    }
+
+    .metric .hint {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 150px 150px 150px 1.3fr 180px 150px 150px auto auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .viewbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 12px 0 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    body.locked .topbar,
+    body.locked .wrap,
+    body.locked #jsonMiniCard { display: none !important; }
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #08111f 0%, #17233b 100%);
+      padding: 18px;
+    }
+    body:not(.locked) .login-screen { display: none; }
+    .login-box {
+      width: min(430px, 96vw);
+      background: white;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 30px 90px rgba(0,0,0,.28);
+    }
+    .login-box h2 { margin: 0 0 6px; }
+    .login-box p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .user-badge {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.22);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 11px;
+      font-weight: 900;
+      font-size: 12px;
+    }
+    .admin-only.hidden { display: none !important; }
+    .admin-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .admin-list { display:grid; gap: 8px; margin-top: 10px; }
+    .admin-row {
+      border: 1px solid #e5edf7;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .code-output {
+      font-family: Consolas, monospace;
+      min-height: 160px;
+      white-space: pre;
+    }
+
+
+    .sales-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .sale-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 11px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sale-card.warn-row {
+      background: #fff9e8;
+      border-color: #f1c96d;
+    }
+
+    .sale-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-start;
+      border-bottom: 1px solid #edf1f7;
+      padding-bottom: 8px;
+      margin-bottom: 9px;
+    }
+
+    .voucher {
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pax-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .doc {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badges {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge.ok { background: #dcfce7; color: #166534; border-color:#a7f3d0; }
+    .badge.warn { background: #fef3c7; color: #92400e; border-color:#fde68a; }
+    .badge.bad { background: #fee2e2; color: #991b1b; border-color:#fecaca; }
+    .badge.neutral { background: #eef2ff; color: #1d4ed8; border-color:#dbeafe; }
+    .badge.gray { background: #f1f5f9; color: #334155; border-color:#e2e8f0; }
+
+    .sale-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .block {
+      background: var(--panel2);
+      border: 1px solid #edf1f7;
+      border-radius: 12px;
+      padding: 8px;
+      min-height: auto;
+    }
+
+    .block.full { grid-column: 1 / -1; }
+
+    .block-title {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      letter-spacing: .22px;
+    }
+
+    .block-content {
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .compact-text {
+      max-height: 44px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .money-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .money-box {
+      padding: 10px;
+      border-radius: 13px;
+      background: white;
+      border: 1px solid #e6ebf3;
+    }
+
+    .money-box strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .copy-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 3px;
+    }
+
+    .sale-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+      border-top: 1px solid #edf1f7;
+      padding-top: 9px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: white;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 1450px;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    th {
+      background: #eef3ff;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      text-align: left;
+    }
+
+    tr.warn { background: #fff2cc; }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.58);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal {
+      background: white;
+      width: min(1200px, 96vw);
+      max-height: 92vh;
+      overflow: auto;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.25);
+    }
+
+    .modal.large {
+      width: min(1380px, 96vw);
+    }
+
+    .modal h2 { margin: 0 0 12px; }
+
+    .modal-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid #e5edf7;
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .drop {
+      border: 2px dashed #9ca3af;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      background: #f9fafb;
+      cursor: pointer;
+    }
+
+    .drop.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+
+
+    .background-status {
+      display: none;
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 95;
+      background: rgba(17, 24, 39, .30);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 14px;
+      padding: 12px 14px;
+      max-width: 520px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(4px);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .json-panel {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+      padding: 12px;
+      border: 1px solid #dbeafe;
+      background: #f8fbff;
+      border-radius: 16px;
+    }
+
+    .json-options {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .json-options label {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      margin: 0;
+      font-size: 13px;
+      color: #334155;
+      font-weight: 800;
+    }
+
+    .json-options input {
+      width: auto;
+      margin: 0;
+    }
+
+    .json-status {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .sync-strip {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid #e5edf7;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .sync-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .sync-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      display: inline-block;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, .16);
+      background: var(--warn);
+    }
+    .sync-dot.ok {
+      background: var(--ok);
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, .16);
+    }
+    .sync-dot.warn {
+      background: var(--warn);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, .16);
+    }
+    .sync-detail {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .json-mini-card {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 94;
+      width: 260px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .json-mini-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid #edf1f7;
+      font-weight: 900;
+      font-size: 12px;
+    }
+    .json-mini-body {
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+    .json-mini-card.minimized { width: auto; }
+    .json-mini-card.minimized .json-mini-body { display:none; }
+    .json-mini-card.minimized .json-mini-head { border-bottom:0; }
+    .json-mini-card.minimized .json-mini-title-extra { display:none; }
+
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #111827;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 12px;
+      display: none;
+      z-index: 100;
+      max-width: 520px;
+      box-shadow: var(--shadow);
+    }
+
+    .side-panel-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,.45);
+      z-index: 45;
+      justify-content: flex-end;
+    }
+
+    .side-panel {
+      width: min(560px, 96vw);
+      height: 100vh;
+      background: white;
+      padding: 18px;
+      overflow: auto;
+      box-shadow: -20px 0 60px rgba(0,0,0,.2);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px;
+      color: var(--muted);
+      border: 1px dashed #cbd5e1;
+      background: white;
+      border-radius: 18px;
+    }
+
+
+
+    .inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nat-badge {
+      display: inline-flex;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+      font-weight: 900;
+      letter-spacing: .2px;
+    }
+
+    .age-pill {
+      display: inline-flex;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      font-weight: 800;
+      margin: 2px 4px 2px 0;
+      font-size: 12px;
+    }
+    .age-pill.adult { background:#eef2ff; color:#1e3a8a; border-color:#c7d2fe; }
+    .age-pill.child { background:#fef3c7; color:#92400e; border-color:#fde68a; }
+    .age-pill.baby { background:#fee2e2; color:#991b1b; border-color:#fecaca; }
+    .age-lines { display: grid; gap: 2px; margin-top: 3px; }
+    .age-line { font-size: 12px; line-height: 1.25; font-weight: 800; color: #1f2937; }
+    .age-line.child { color:#92400e; }
+    .age-line.baby { color:#991b1b; }
+
+    .day-box {
+      border: 1px solid #dbeafe;
+      background: #f8fbff;
+      border-radius: 14px;
+      padding: 9px 10px;
+      margin: 6px 0;
+    }
+    .day-title {
+      font-weight: 900;
+      color: #1d4ed8;
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+    .service-line {
+      display: flex;
+      gap: 7px;
+      align-items: flex-start;
+      padding: 3px 0;
+      line-height: 1.3;
+    }
+    .service-line .dot { color:#2563eb; font-weight:900; }
+
+    .pay-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 10px;
+      align-items: start;
+      border-bottom: 1px dashed #dbe3f0;
+      padding: 8px 0;
+    }
+    .pay-row:last-child { border-bottom: 0; }
+    .pay-date { font-weight: 900; color:#334155; padding-top: 5px; }
+    .pay-items { display:flex; flex-wrap:wrap; gap:6px; }
+    .pay-pill {
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      border-radius:999px;
+      padding:6px 9px;
+      border:1px solid #e2e8f0;
+      background:#f8fafc;
+      font-weight:800;
+      font-size:12px;
+    }
+    .pay-method { color:#0f172a; }
+    .pay-amount { color:#166534; }
+    .pay-obs { color:#6b7280; font-weight:700; }
+
+    .fact-history {
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:14px;
+      padding:10px;
+      margin-bottom:10px;
+    }
+    .fact-history-item {
+      padding: 6px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .fact-history-item:last-child { border-bottom:0; }
+    .pending-total {
+      background:#fff7ed;
+      border:1px solid #fed7aa;
+      color:#9a3412;
+      border-radius:14px;
+      padding:10px;
+      font-weight:900;
+      margin:8px 0;
+    }
+    .select-list {
+      display:grid;
+      gap:6px;
+      margin-top:6px;
+    }
+    .select-item {
+      display:flex;
+      gap:8px;
+      align-items:flex-start;
+      border:1px solid #e5edf7;
+      background:#ffffff;
+      border-radius:12px;
+      padding:9px;
+      font-size:13px;
+      line-height:1.35;
+    }
+    .select-item.disabled {
+      opacity:.55;
+      background:#f1f5f9;
+    }
+    .select-item input { width:auto; margin-top:2px; }
+    .modal.super-large { width:min(1680px, 98vw); }
+    .fc-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width: 900px) { .fc-grid-2 { grid-template-columns:1fr; } .pay-row { grid-template-columns:1fr; } }
+
+    @media (max-width: 1300px) {
+      .dashboard { grid-template-columns: repeat(3, 1fr); }
+      .sales-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filters { grid-template-columns: repeat(3, 1fr); }
+      .topbar { grid-template-columns: 1fr; }
+      .top-actions { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 900px) {
+      .sales-grid { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 760px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .filters { grid-template-columns: 1fr; }
+      .sale-body { grid-template-columns: 1fr; }
+      .modal-summary { grid-template-columns: 1fr; }
+      .top-actions { grid-template-columns: 1fr; }
+      .json-panel { grid-template-columns: 1fr; }
+      .admin-grid { grid-template-columns: 1fr; }
+      .wrap { padding: 12px; }
+    }
+  </style>
+</head>
+
+<body class="" data-shortcut-ready="1">
+
+  
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1 id="appTitle">Control de Facturación V3.2.3</h1>
+      <p>Ventas, facturas, pagos pendientes y control ARCA</p>
+    </div>
+
+    <div class="top-actions">
+      <span id="userBadge" class="user-badge">Admin · ADMIN</span>
+      <select id="userSelect" style="display:none"><option>Admin</option></select>
+      <button onclick="syncVentas()">Actualizar ventas</button>
+      <button class="ghost" onclick="toggleLang()">ES / PT</button>
+      <button class="secondary" onclick="logoutApp()">Sair</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('dashboard', this)">Dashboard</button>
+      <button class="tab-btn" onclick="showTab('ventas', this)">Ventas</button>
+      <button class="tab-btn" onclick="showTab('pendientes', this)">Pendientes</button>
+      <button class="tab-btn" onclick="showTab('prestadores', this)">Prestadores</button>
+      <button class="tab-btn" onclick="showTab('facturasPrestadores', this)">Facturas prestadores</button>
+      <button id="adminTabBtn" class="tab-btn admin-only" onclick="showTab('admin', this)">Admin</button>
+    </div>
+
+    <section id="tabDashboard">
+      <div class="dashboard">
+        <div class="metric">
+          <div class="label">Ventas visibles</div>
+          <div class="value" id="mVentas">0</div>
+          <div class="hint">según filtros</div>
+        </div>
+        <div class="metric">
+          <div class="label">Pendientes facturación</div>
+          <div class="value" id="mPendFact">0</div>
+          <div class="hint">por resolver</div>
+        </div>
+        <div class="metric">
+          <div class="label">Facturadas</div>
+          <div class="value" id="mFacturadas">0</div>
+          <div class="hint">con factura cargada</div>
+        </div>
+        <div class="metric">
+          <div class="label">ARCA pendiente</div>
+          <div class="value" id="mArca">0</div>
+          <div class="hint">revisar autorización</div>
+        </div>
+        <div class="metric">
+          <div class="label">Pago parcial</div>
+          <div class="value" id="mParcial">0</div>
+          <div class="hint">con saldo</div>
+        </div>
+        <div class="metric">
+          <div class="label">Sin pago</div>
+          <div class="value" id="mSinPago">0</div>
+          <div class="hint">sin registro de pago</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tabVentas">
+      <div class="card">
+
+        <div id="syncStrip" class="sync-strip">
+          <div>
+            <div class="sync-line">
+              <span id="syncDot" class="sync-dot ok"></span>
+              <span id="syncTitle">Atualizada</span>
+              <span id="syncLast" class="muted">01:48 04/06</span>
+            </div>
+            <div id="syncDetail" class="sync-detail">Planilha atualizada automaticamente. Registros: 269.</div>
+          </div>
+          <button class="secondary" onclick="loadVentas({ forceRemote: true, manual: true })">Atualizar agora</button>
+        </div>
+
+        <div class="filters">
+          <div>
+            <label>Mes de pago</label>
+            <input id="fMes" type="month">
+          </div>
+          <div>
+            <label>Día</label>
+            <input id="fFechaDia" type="date">
+          </div>
+          <div>
+            <label>Tipo día</label>
+            <select id="fTipoDia">
+              <option value="PAGOS">Pagos del día (sin repetir reservas)</option>
+              <option value="VENTAS">Ventas del día</option>
+              <option value="AMBOS">Ventas y/o pagos</option>
+            </select>
+          </div>
+          <div>
+            <label>Buscar</label>
+            <input id="fQ" placeholder="Voucher, titular, doc, servicio, factura" data-enter-ready="1">
+          </div>
+          <div>
+            <label>Estado factura</label>
+            <select id="fEstadoFactura">
+              <option value="">Todos</option>
+              <option>Pendiente de facturación</option>
+              <option>Facturada</option>
+            </select>
+          </div>
+          <div>
+            <label>Estado pago</label>
+            <select id="fEstadoPago">
+              <option value="">Todos</option>
+              <option value="PAGO">Pago</option>
+              <option value="PARCIAL">Parcial</option>
+              <option value="PENDENTE">Pendiente</option>
+              <option value="SIN_PAGO">Sin pago registrado</option>
+            </select>
+          </div>
+          <div>
+            <label>ARCA</label>
+            <select id="fArca">
+              <option value="">Todos</option>
+              <option>Pendiente</option>
+              <option>Autorizada</option>
+              <option>No autorizada</option>
+              <option>No corresponde</option>
+            </select>
+          </div>
+          <button onclick="loadVentas()">Filtrar</button>
+          <button class="secondary" onclick="clearFilters()">Limpiar</button>
+        </div>
+
+        <div class="viewbar">
+          <div>
+            <div class="muted" id="originInfo">Base da planilha: 269 registros. Visíveis com filtros: 0. Última atualização: 01:48 04/06.</div>
+            <div class="muted">Al filtrar por día, cada voucher aparece una sola vez y todos sus pagos quedan dentro del mismo card.</div>
+          </div>
+          <div>
+            <button class="secondary" onclick="setView('cards')">Vista cards</button>
+            <button class="secondary" onclick="setView('table')">Vista tabla</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="cardsView" class="sales-grid hidden"><div class="empty">Sin datos. Probá limpiar el filtro de mes o tocar “Actualizar ventas”.</div></div>
+
+      <div id="tableView" class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Voucher</th>
+                <th>Titular / Doc</th>
+                <th>Pax / edades</th>
+                <th>Servicios</th>
+                <th>Pagos</th>
+                <th>Saldo</th>
+                <th>Total</th>
+                <th>Factura</th>
+                <th>ARCA</th>
+                <th>Voucher PDF</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="ventasBody"><tr><td colspan="11">Sin datos. Probá limpiar el filtro de mes o tocar “Actualizar ventas”.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tabPendientes" class="hidden">
+      <div class="card">
+        <h2>Pendientes</h2>
+        <p class="muted">Muestra ventas con facturación pendiente, pago parcial, sin pago o ARCA pendiente.</p>
+      </div>
+      <div id="pendientesView" class="sales-grid"><div class="empty">No hay pendientes con los filtros actuales.</div></div>
+    </section>
+
+    <section id="tabPrestadores" class="hidden">
+      <div class="card">
+        <h2>Crear / editar prestador</h2>
+        <div class="modal-summary">
+          <div><label>Prestador</label><input id="pPrestador"></div>
+          <div><label>CUIT</label><input id="pCuit"></div>
+          <div><label>Razón social</label><input id="pRazon"></div>
+          <div><label>Nombre comercial</label><input id="pComercial"></div>
+          <div><label>Email</label><input id="pEmail"></div>
+          <div><label>WhatsApp</label><input id="pWhatsapp"></div>
+        </div>
+        <label>Observaciones</label>
+        <textarea id="pObs" rows="3"></textarea>
+        <br><br>
+        <button onclick="savePrestador()">Guardar prestador</button>
+      </div>
+    </section>
+
+    <section id="tabFacturasPrestadores" class="hidden">
+      <div class="card">
+        <h2>Factura de prestador</h2>
+        <div class="modal-summary">
+          <div><label>Prestador</label><select id="fpPrestador"><option value="">Seleccionar</option></select></div>
+          <div><label>Número factura prestador</label><input id="fpNumero"></div>
+          <div><label>Fecha factura prestador</label><input id="fpFecha" type="date"></div>
+          <div><label>Valor AR$</label><input id="fpValor"></div>
+          <div><label>Vouchers relacionados</label><input id="fpVouchers" placeholder="PA-2026-000001, PA-2026-000002"></div>
+          <div><label>Servicios relacionados</label><input id="fpServicios"></div>
+          <div>
+            <label>Factura nuestra emitida</label>
+            <select id="fpNuestraEmitida"><option>NO</option><option>SI</option></select>
+          </div>
+          <div><label>Número factura nuestra</label><input id="fpNuestraNumero"></div>
+        </div>
+
+        <div class="modal-summary">
+          <div><label>Archivo factura prestador</label><input id="fpFilePrestador" type="file"></div>
+          <div><label>Archivo factura nuestra</label><input id="fpFileNuestra" type="file"></div>
+        </div>
+
+        <label>Observaciones</label>
+        <textarea id="fpObs" rows="3"></textarea>
+        <br><br>
+        <button onclick="saveFacturaPrestador()">Guardar factura prestador</button>
+      </div>
+    </section>
+
+
+    <section id="tabAdmin" class="admin-only">
+      <div class="card">
+        <h2>Admin</h2>
+        <p class="muted">Área visível apenas para administrador. Permite resetar factura do cliente sem apagar histórico, gerenciar usuários e gerar HTML para GitHub/Vercel.</p>
+      </div>
+
+      <div class="admin-grid">
+        <div class="card">
+          <h3>Resetar operação de factura</h3>
+          <p class="muted">Marca as facturas do voucher como resetadas e volta o card para pendente, sem apagar linhas da planilha.</p>
+          <label>Voucher</label>
+          <input id="admResetVoucher" placeholder="PA-2026-000267">
+          <br><br>
+          <label>Motivo</label>
+          <textarea id="admResetMotivo" rows="3" placeholder="Ex: usuário selecionou pagamento errado"></textarea>
+          <br><br>
+          <button class="danger" onclick="adminResetFactura()">Resetar factura do voucher</button>
+        </div>
+
+        <div class="card">
+          <h3>Usuários</h3>
+          <div class="admin-grid">
+            <div><label>Usuário</label><input id="admUserName" placeholder="Nome do usuário"></div>
+            <div><label>Perfil</label><select id="admUserRol"><option>USUARIO</option><option>ADMIN</option></select></div>
+            <div><label>Ativo</label><select id="admUserActivo"><option>SI</option><option>NO</option></select></div>
+            <div><label>Resetar senha?</label><select id="admUserReset"><option>NO</option><option>SI</option></select></div>
+          </div>
+          <br>
+          <button onclick="adminSalvarUsuario()">Salvar usuário</button>
+          <button class="secondary" onclick="adminCarregarUsuarios()">Atualizar lista</button>
+          <div id="admUsersList" class="admin-list">
+            <div class="admin-row">
+              <div><strong>Lucas</strong><div class="muted">USUARIO · ativo: SI · senha: pendente</div></div>
+              <div>
+                <button class="mini" onclick="adminPreencherUsuario('Lucas','USUARIO','SI')">Editar</button>
+                <button class="mini" onclick="adminResetSenhaUsuario('Lucas')">Reset senha</button>
+                <button class="mini" onclick="adminExcluirUsuario('Lucas')">Inativar</button>
+              </div>
+            </div>
+            <div class="admin-row">
+              <div><strong>Fede</strong><div class="muted">USUARIO · ativo: SI · senha: pendente</div></div>
+              <div>
+                <button class="mini" onclick="adminPreencherUsuario('Fede','USUARIO','SI')">Editar</button>
+                <button class="mini" onclick="adminResetSenhaUsuario('Fede')">Reset senha</button>
+                <button class="mini" onclick="adminExcluirUsuario('Fede')">Inativar</button>
+              </div>
+            </div>
+            <div class="admin-row">
+              <div><strong>Nando</strong><div class="muted">ADMIN · ativo: SI · senha: pendente</div></div>
+              <div>
+                <button class="mini" onclick="adminPreencherUsuario('Nando','ADMIN','SI')">Editar</button>
+                <button class="mini" onclick="adminResetSenhaUsuario('Nando')">Reset senha</button>
+                <button class="mini" onclick="adminExcluirUsuario('Nando')">Inativar</button>
+              </div>
+            </div>
+            <div class="admin-row">
+              <div><strong>user1</strong><div class="muted">USUARIO · ativo: SI · senha: pendente</div></div>
+              <div>
+                <button class="mini" onclick="adminPreencherUsuario('user1','USUARIO','SI')">Editar</button>
+                <button class="mini" onclick="adminResetSenhaUsuario('user1')">Reset senha</button>
+                <button class="mini" onclick="adminExcluirUsuario('user1')">Inativar</button>
+              </div>
+            </div>
+            <div class="admin-row">
+              <div><strong>user2</strong><div class="muted">USUARIO · ativo: SI · senha: pendente</div></div>
+              <div>
+                <button class="mini" onclick="adminPreencherUsuario('user2','USUARIO','SI')">Editar</button>
+                <button class="mini" onclick="adminResetSenhaUsuario('user2')">Reset senha</button>
+                <button class="mini" onclick="adminExcluirUsuario('user2')">Inativar</button>
+              </div>
+            </div>
+            <div class="admin-row">
+              <div><strong>user3</strong><div class="muted">USUARIO · ativo: SI · senha: pendente</div></div>
+              <div>
+                <button class="mini" onclick="adminPreencherUsuario('user3','USUARIO','SI')">Editar</button>
+                <button class="mini" onclick="adminResetSenhaUsuario('user3')">Reset senha</button>
+                <button class="mini" onclick="adminExcluirUsuario('user3')">Inativar</button>
+              </div>
+            </div>
+            <div class="admin-row">
+              <div><strong>user4</strong><div class="muted">USUARIO · ativo: SI · senha: pendente</div></div>
+              <div>
+                <button class="mini" onclick="adminPreencherUsuario('user4','USUARIO','SI')">Editar</button>
+                <button class="mini" onclick="adminResetSenhaUsuario('user4')">Reset senha</button>
+                <button class="mini" onclick="adminExcluirUsuario('user4')">Inativar</button>
+              </div>
+            </div>
+            <div class="admin-row">
+              <div><strong>Admin</strong><div class="muted">ADMIN · ativo: SI · senha: criada</div></div>
+              <div>
+                <button class="mini" onclick="adminPreencherUsuario('Admin','ADMIN','SI')">Editar</button>
+                <button class="mini" onclick="adminResetSenhaUsuario('Admin')">Reset senha</button>
+                <button class="mini" onclick="adminExcluirUsuario('Admin')">Inativar</button>
+              </div>
+            </div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Gerar HTML para GitHub / Vercel</h3>
+        <p class="muted">Cole um script extra abaixo. O app gera um HTML com esse script antes do fechamento do body.</p>
+        <label>Script extra</label>
+        <textarea id="admDeployScript" class="code-output" placeholder="&lt;script&gt;\nconsole.log('extra');\n&lt;\/script&gt;"></textarea>
+        <br><br>
+        <button onclick="adminGerarHtmlDeploy()">Gerar e baixar HTML</button>
+        <button class="secondary" onclick="adminPreviewHtmlDeploy()">Prévia rápida</button>
+        <br><br>
+        <label>Prévia / código gerado</label>
+        <textarea id="admDeployOutput" class="code-output"></textarea>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="modalClienteBg" class="modal-bg">
+    <div class="modal super-large">
+      <h2>Factura cliente</h2>
+
+      <input id="fcVoucher" type="hidden">
+      <input id="fcTitular" type="hidden">
+      <input id="fcTitularDoc" type="hidden">
+      <input id="fcVentaJson" type="hidden">
+
+      <div class="modal-summary">
+        <div class="summary-box"><label>Voucher</label><div id="fcVoucherLabel"></div></div>
+        <div class="summary-box"><label>Titular</label><div id="fcTitularLabel"></div></div>
+        <div class="summary-box"><label>Documento / Nacionalidad</label><div id="fcDocLabel"></div></div>
+        <div class="summary-box"><label>Total / Saldo</label><div id="fcTotalLabel"></div></div>
+      </div>
+
+      <div class="modal-summary">
+        <div><label>Número factura</label><input id="fcNumero"></div>
+        <div><label>Fecha factura</label><input id="fcFecha" type="date"></div>
+        <div>
+          <label>Autorizado en ARCA</label>
+          <select id="fcArca"><option value="NO">NO</option><option value="SI">SI</option></select>
+        </div>
+        <div><label>Usuario</label><input id="fcUsuarioView" disabled=""></div>
+        <div><label>Valor factura ARS</label><input id="fcValorFactura" placeholder="Se completa por pagos seleccionados"></div>
+        <div><label>Extra POSNET / tasas ARS</label><input id="fcExtraPosnet" placeholder="Opcional"></div>
+      </div>
+
+      <div id="fcFacturacionResumen" class="fact-history"></div>
+
+      <div class="fc-grid-2">
+        <div class="summary-box" style="margin-bottom:12px">
+          <label>Servicios para esta factura</label>
+          <div id="fcServiciosLabel" class="block-content"></div>
+          <div id="fcServiciosSeleccion" class="select-list"></div>
+        </div>
+
+        <div class="summary-box" style="margin-bottom:12px">
+          <label>Pagos para esta factura</label>
+          <div id="fcPagosLabel" class="block-content"></div>
+          <div id="fcPagosSeleccion" class="select-list"></div>
+        </div>
+      </div>
+
+      <div id="fcDrop" class="drop">
+        Arrastrá el archivo acá o hacé clic para buscar en la computadora
+        <input id="fcFile" type="file" style="display:none">
+        <div id="fcFileName" class="muted"></div>
+      </div>
+
+      <br>
+      <label>Observaciones</label>
+      <textarea id="fcObs" rows="3"></textarea>
+
+      <br><br>
+      <div class="sale-actions">
+        <button onclick="saveFacturaCliente()">Guardar factura</button>
+        <button class="secondary" onclick="closeClienteModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sidePanelBg" class="side-panel-bg" onclick="closeSidePanel(event)">
+    <aside class="side-panel" onclick="event.stopPropagation()">
+      <div id="sideContent"></div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast" style="background: rgb(17, 24, 39); display: block;">Prévia gerada.</div>
+  <div id="backgroundStatus" class="background-status" style="display: none;">Planilha atualizada automaticamente.</div>
+
+  <div id="jsonMiniCard" class="json-mini-card minimized">
+    <div class="json-mini-head">
+      <span>JSON <span class="json-mini-title-extra">local</span></span>
+      <button class="mini" onclick="toggleJsonMini()">Abrir</button>
+    </div>
+    <div class="json-mini-body">
+      <div id="jsonStatus" class="json-status">Backup JSON pronto com 269 registros.</div>
+      <button class="ok" onclick="baixarJsonFacturacion()">Baixar JSON atual</button>
+      <button class="secondary" onclick="abrirUploadJsonFacturacion()">Subir JSON</button>
+      <input id="jsonFileInput" type="file" accept="application/json,.json" style="display:none" onchange="subirJsonFacturacion(this)">
+    </div>
+  </div>
+
+  <script>
+    let APP = {
+      lang: 'ES',
+      ventas: [],
+      ventasBase: [],
+      ventasSource: 'PLANILHA',
+      jsonMeta: null,
+      prestadores: [],
+      fcFile: null,
+      currentFacturaVenta: null,
+      loadingRemote: false,
+      lastSyncMeta: null,
+      session: null,
+      view: localStorage.getItem('factView') || 'cards'
+    };
+
+    document.addEventListener('DOMContentLoaded', boot);
+
+    function boot() {
+      APP.session = getSavedSession();
+      updateSyncIndicator('warn', 'Falta atualizar', '—', 'Abrindo o app e buscando cache local...');
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.ok) return toast(res.error, true);
+
+          fillUsers(res.data.usuarios || []);
+          APP.prestadores = res.data.prestadores || [];
+          fillPrestadores();
+          setupDrop();
+          setupKeyboardShortcuts();
+          setupJsonDesdeCache();
+
+          document.getElementById('originInfo').textContent =
+            'Origen de ventas: ' + (res.data.config && res.data.config.originSpreadsheetId ? res.data.config.originSpreadsheetId : '');
+
+          if (APP.session && APP.session.usuario) {
+            applySession();
+            loadVentas({ forceRemote: true, background: APP.ventasBase.length > 0, autoSync: true });
+          } else {
+            document.body.classList.add('locked');
+            document.getElementById('loginUser').focus();
+          }
+        })
+        .withFailureHandler(err => {
+          updateSyncIndicator('warn', 'Falta atualizar', 'erro ao abrir', 'Não consegui iniciar com a planilha. Se existir cache local, ele fica na tela.');
+          toast(err.message || err, true);
+        })
+        .getAppBoot();
+    }
+
+    function fillUsers(users) {
+      const sel = document.getElementById('userSelect');
+      if (!sel) return;
+      sel.innerHTML = users.map(u => `<option>${esc(typeof u === 'string' ? u : u.usuario)}</option>`).join('');
+    }
+
+    function getUser() {
+      return (APP.session && APP.session.usuario) || document.getElementById('userSelect').value || '';
+    }
+
+
+    function getSavedSession() {
+      try { return JSON.parse(localStorage.getItem('factSession') || 'null'); } catch (e) { return null; }
+    }
+
+    function saveSession(s) {
+      APP.session = s || null;
+      if (s) localStorage.setItem('factSession', JSON.stringify(s));
+      else localStorage.removeItem('factSession');
+    }
+
+    function applySession() {
+      document.body.classList.remove('locked');
+      const badge = document.getElementById('userBadge');
+      if (badge) badge.textContent = `${APP.session.usuario} · ${APP.session.role || 'USUARIO'}`;
+      const sel = document.getElementById('userSelect');
+      if (sel) sel.innerHTML = `<option>${esc(APP.session.usuario)}</option>`;
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !(APP.session && APP.session.isAdmin)));
+      if (APP.session && APP.session.isAdmin) adminCarregarUsuarios(false);
+    }
+
+    function loginApp() {
+      const usuario = document.getElementById('loginUser').value;
+      const password = document.getElementById('loginPass').value;
+      const newPassword = document.getElementById('loginNewPass').value;
+      const msg = document.getElementById('loginMsg');
+      msg.textContent = 'Validando...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.ok) {
+            msg.textContent = res.error || 'Erro no login.';
+            toast(res.error || 'Erro no login.', true);
+            return;
+          }
+          if (res.data && res.data.needsCreatePassword) {
+            document.getElementById('newPassBox').classList.remove('hidden');
+            document.getElementById('loginHelp').textContent = 'Primeira entrada: crie sua senha para continuar.';
+            msg.textContent = 'Crie uma senha e clique em Entrar novamente.';
+            document.getElementById('loginNewPass').focus();
+            return;
+          }
+          saveSession({ usuario: res.data.usuario, role: res.data.role, isAdmin: !!res.data.isAdmin, password: newPassword || password });
+          applySession();
+          msg.textContent = '';
+          toast('Login realizado.');
+          loadVentas({ forceRemote: true, background: APP.ventasBase.length > 0, autoSync: true });
+        })
+        .withFailureHandler(err => {
+          msg.textContent = err.message || err;
+          toast(err.message || err, true);
+        })
+        .loginUsuario({ usuario, password, newPassword });
+    }
+
+    function logoutApp() {
+      saveSession(null);
+      document.body.classList.add('locked');
+      document.getElementById('loginPass').value = '';
+      document.getElementById('loginNewPass').value = '';
+      document.getElementById('newPassBox').classList.add('hidden');
+      document.getElementById('loginMsg').textContent = '';
+      document.getElementById('loginUser').focus();
+    }
+
+    function adminPayload(extra) {
+      return Object.assign({ usuario: getUser(), password: APP.session && APP.session.password }, extra || {});
+    }
+
+    function ensureAdminClient() {
+      if (!APP.session || !APP.session.isAdmin) {
+        toast('Área disponível apenas para admin.', true);
+        return false;
+      }
+      return true;
+    }
+
+    function adminCarregarUsuarios(showToast) {
+      if (!ensureAdminClient()) return;
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.ok) return toast(res.error, true);
+          const box = document.getElementById('admUsersList');
+          if (!box) return;
+          box.innerHTML = (res.data.usuarios || []).map(u => `
+            <div class="admin-row">
+              <div><strong>${esc(u.usuario)}</strong><div class="muted">${esc(u.rol || 'USUARIO')} · ativo: ${esc(u.activo || 'SI')} · senha: ${u.hasPassword ? 'criada' : 'pendente'}</div></div>
+              <div>
+                <button class="mini" onclick="adminPreencherUsuario('${escAttr(u.usuario)}','${escAttr(u.rol || 'USUARIO')}','${escAttr(u.activo || 'SI')}')">Editar</button>
+                <button class="mini" onclick="adminResetSenhaUsuario('${escAttr(u.usuario)}')">Reset senha</button>
+                <button class="mini" onclick="adminExcluirUsuario('${escAttr(u.usuario)}')">Inativar</button>
+              </div>
+            </div>`).join('') || '<div class="muted">Sem usuários.</div>';
+          if (showToast !== false) toast('Usuários atualizados.');
+        })
+        .withFailureHandler(err => toast(err.message || err, true))
+        .adminListUsuarios(adminPayload());
+    }
+
+    function adminPreencherUsuario(usuario, rol, activo) {
+      document.getElementById('admUserName').value = usuario || '';
+      document.getElementById('admUserRol').value = rol || 'USUARIO';
+      document.getElementById('admUserActivo').value = activo || 'SI';
+      document.getElementById('admUserReset').value = 'NO';
+    }
+
+    function adminSalvarUsuario() {
+      if (!ensureAdminClient()) return;
+      const payload = adminPayload({
+        usuarioNovo: document.getElementById('admUserName').value,
+        rol: document.getElementById('admUserRol').value,
+        activo: document.getElementById('admUserActivo').value,
+        resetSenha: document.getElementById('admUserReset').value
+      });
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.ok) return toast(res.error, true);
+          toast('Usuário salvo.');
+          adminCarregarUsuarios(false);
+        })
+        .withFailureHandler(err => toast(err.message || err, true))
+        .adminSalvarUsuario(payload);
+    }
+
+    function adminResetSenhaUsuario(usuario) {
+      if (!ensureAdminClient()) return;
+      document.getElementById('admUserName').value = usuario;
+      document.getElementById('admUserReset').value = 'SI';
+      adminSalvarUsuario();
+    }
+
+    function adminExcluirUsuario(usuario) {
+      if (!ensureAdminClient()) return;
+      if (!confirm('Inativar usuário ' + usuario + '?')) return;
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.ok) return toast(res.error, true);
+          toast('Usuário inativado.');
+          adminCarregarUsuarios(false);
+        })
+        .withFailureHandler(err => toast(err.message || err, true))
+        .adminExcluirUsuario(adminPayload({ usuarioAlvo: usuario }));
+    }
+
+    function adminResetFactura(voucher) {
+      if (!ensureAdminClient()) return;
+      if (voucher) document.getElementById('admResetVoucher').value = voucher;
+      const v = document.getElementById('admResetVoucher').value;
+      const motivo = document.getElementById('admResetMotivo').value || 'Reset manual por administrador';
+      if (!v) return toast('Informe o voucher.', true);
+      if (!confirm('Resetar factura do voucher ' + v + '? O histórico será mantido na planilha.')) return;
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.ok) return toast(res.error, true);
+          toast('Factura resetada. Linhas marcadas: ' + (res.data.resetadas || 0));
+          loadVentas({ forceRemote: true, background: true });
+        })
+        .withFailureHandler(err => toast(err.message || err, true))
+        .adminResetFacturaCliente(adminPayload({ voucher: v, motivo }));
+    }
+
+    function adminPreviewHtmlDeploy() {
+      if (!ensureAdminClient()) return;
+      const extra = document.getElementById('admDeployScript').value || '';
+      document.getElementById('admDeployOutput').value = buildDeployHtml(extra).slice(0, 50000);
+      toast('Prévia gerada.');
+    }
+
+    function adminGerarHtmlDeploy() {
+      if (!ensureAdminClient()) return;
+      const extra = document.getElementById('admDeployScript').value || '';
+      const htmlOut = buildDeployHtml(extra);
+      document.getElementById('admDeployOutput').value = htmlOut.slice(0, 50000);
+      const blob = new Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'control_facturacion_v3_2_2_vercel.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 800);
+      toast('HTML gerado.');
+    }
+
+    function buildDeployHtml(extraScript) {
+      let out = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      out = out.replace(/<body>/i, '<body>');
+      out = out.replace(/<div id="loginScreen"[\s\S]*?<\/div>\s*<\/div>/i, '');
+      if (extraScript && extraScript.trim()) out = out.replace('
+https://script.google.com/macros/s/AKfycbyVIA8BcMA75d5nwLOia_pKcUkVc6NzrJ08ewa96nlCCRyna5kkkEdhoziDCoUV_U-6VQ/exec
+</body>', '\n' + extraScript.trim() + '\n</body>');
+      return out;
+    }
+
+    function fillPrestadores() {
+      const sel = document.getElementById('fpPrestador');
+      sel.innerHTML = `<option value="">Seleccionar</option>` + APP.prestadores
+        .map(p => `<option>${esc(p.prestador)}</option>`)
+        .join('');
+    }
+
+    function showTab(tab, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      if (tab === 'admin' && (!APP.session || !APP.session.isAdmin)) { toast('Área disponível apenas para admin.', true); return; }
+      ['Dashboard','Ventas','Pendientes','Prestadores','FacturasPrestadores','Admin'].forEach(t => {
+        const el = document.getElementById('tab' + t);
+        if (el) el.classList.add('hidden');
+      });
+
+      const id = 'tab' + tab.charAt(0).toUpperCase() + tab.slice(1);
+      const target = document.getElementById(id);
+      if (target) target.classList.remove('hidden');
+
+      if (tab === 'pendientes') renderPendientes();
+    }
+
+    function syncVentas() {
+      loadVentas({ forceRemote: true, manual: true });
+    }
+
+    function currentFilters() {
+      return {
+        q: document.getElementById('fQ').value,
+        mes: document.getElementById('fMes').value,
+        fechaDia: document.getElementById('fFechaDia').value,
+        tipoDia: document.getElementById('fTipoDia').value,
+        estadoFactura: document.getElementById('fEstadoFactura').value,
+        arca: document.getElementById('fArca').value,
+        onlyLatest: true
+      };
+    }
+
+    function loadVentas(opts) {
+      opts = opts || {};
+
+      if (APP.ventasBase.length && !opts.forceRemote) {
+        aplicarFiltrosLocais();
+        return;
+      }
+
+      APP.loadingRemote = true;
+      updateSyncIndicator('warn', 'Falta atualizar', formatSyncTimeClient(APP.lastSyncMeta && APP.lastSyncMeta.lastSyncAt), 'Atualizando pela planilha automaticamente...');
+      if (opts.background) mostrarAvisoBackground('Atualizando planilha em segundo plano. Você já pode usar os dados carregados.');
+      else mostrarAvisoBackground('Atualizando pela planilha...');
+
+      google.script.run
+        .withSuccessHandler(res => {
+          APP.loadingRemote = false;
+          if (!res.ok) {
+            esconderAvisoBackground();
+            markCacheAsFallback(res.error || 'Falha ao atualizar a planilha.');
+            return;
+          }
+
+          const pack = res.data || {};
+          const rows = dedupeVentasByVoucher(pack.ventas || []);
+          APP.ventasBase = rows;
+          APP.ventasSource = 'PLANILHA_AUTO';
+          APP.lastSyncMeta = pack.meta || {};
+          APP.jsonMeta = pack.meta || {};
+          salvarCacheLocal(rows, APP.lastSyncMeta);
+          aplicarFiltrosLocais();
+
+          const meta = APP.lastSyncMeta || {};
+          if (meta.syncOk === false) {
+            updateSyncIndicator('warn', 'Falta atualizar', formatSyncTimeClient(meta.lastSyncAt || meta.lastVentaUpdate), meta.syncError || 'A base foi lida, mas a importação automática não completou.');
+            mostrarAvisoBackground('Base lida, mas a atualização automática teve aviso.');
+          } else {
+            const label = formatSyncTimeClient(meta.lastSyncAt || meta.loadedAt || meta.lastVentaUpdate);
+            updateSyncIndicator('ok', 'Atualizada', label, 'Planilha atualizada automaticamente. Registros: ' + rows.length + '.');
+            mostrarAvisoBackground('Planilha atualizada automaticamente.');
+          }
+          setJsonStatus('Backup JSON pronto com ' + rows.length + ' registros.');
+          setTimeout(esconderAvisoBackground, 3000);
+        })
+        .withFailureHandler(err => {
+          APP.loadingRemote = false;
+          esconderAvisoBackground();
+          markCacheAsFallback(err.message || err);
+        })
+        .getFacturacionSnapshot({ usuario: getUser(), limite: 10000, modo: opts.manual ? 'MANUAL' : 'AUTO_PAGE_LOAD' });
+    }
+
+    function aplicarFiltrosLocais() {
+      const filters = currentFilters();
+      APP.ventas = dedupeVentasByVoucher(filterVentasLocal(APP.ventasBase || [], filters));
+      renderAll();
+      atualizarInfoOrigemLocal();
+    }
+
+    function filterVentasLocal(rows, filters) {
+      filters = filters || {};
+      const q = String(filters.q || '').trim().toLowerCase();
+      const mes = String(filters.mes || '').trim();
+      const fechaDia = String(filters.fechaDia || '').trim();
+      const tipoDia = String(filters.tipoDia || 'PAGOS').trim();
+      const estadoFactura = String(filters.estadoFactura || '').trim();
+      const estadoPago = document.getElementById('fEstadoPago').value;
+      const arca = String(filters.arca || '').trim();
+
+      return (rows || []).filter(v => {
+        if (mes && String(v.Mes_Pago || '').trim() !== mes) return false;
+        if (estadoFactura && String(v.Estado_Facturacion || '').trim() !== estadoFactura) return false;
+        if (arca && String(v.Estado_ARCA || '').trim() !== arca) return false;
+
+        if (estadoPago) {
+          const ep = String(v.Estado_Pago || '').toUpperCase();
+          const sinPago = !v.Fecha_Pago || v.Mes_Pago === 'Sin pago registrado';
+          if (estadoPago === 'SIN_PAGO') {
+            if (!sinPago) return false;
+          } else if (ep !== estadoPago) {
+            return false;
+          }
+        }
+
+        if (fechaDia) {
+          const matchPagoDia = hasPagoOnDateClient(v.Pagos_Historial_JSON, fechaDia) || fechaOnlyISOClient(v.Fecha_Pago) === fechaDia;
+          const matchVentaDia = fechaOnlyISOClient(v.Fecha_Emision_Voucher) === fechaDia;
+          let matchDia = false;
+          if (tipoDia === 'PAGOS') matchDia = matchPagoDia;
+          else if (tipoDia === 'VENTAS') matchDia = matchVentaDia;
+          else matchDia = matchPagoDia || matchVentaDia;
+          if (!matchDia) return false;
+        }
+
+        if (q) {
+          const hay = [
+            v.Voucher, v.Titular, v.Titular_Doc, v.Servicios,
+            v.Numero_Factura_Cliente, v.Pagos_Historial
+          ].join(' ').toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function atualizarInfoOrigemLocal() {
+      const el = document.getElementById('originInfo');
+      if (!el) return;
+      const totalBase = (APP.ventasBase || []).length;
+      const totalVista = (APP.ventas || []).length;
+      const meta = APP.lastSyncMeta || APP.jsonMeta || {};
+      if (APP.ventasSource === 'CACHE' || APP.ventasSource === 'JSON') {
+        el.textContent = 'Base local/cache: ' + totalBase + ' registros. Visíveis com filtros: ' + totalVista + '. Última atualização conhecida: ' + (formatSyncTimeClient(meta.lastSyncAt || meta.loadedAt || meta.geradoEn) || '—') + '.';
+      } else {
+        el.textContent = 'Base da planilha: ' + totalBase + ' registros. Visíveis com filtros: ' + totalVista + '. Última atualização: ' + (formatSyncTimeClient(meta.lastSyncAt || meta.loadedAt || meta.lastVentaUpdate) || '—') + '.';
+      }
+    }
+
+
+
+    function getJsonPeriodoSelecionado() {
+      return 'MES_INTEIRO';
+    }
+
+    function baixarJsonFacturacion() {
+      if (!APP.ventasBase || !APP.ventasBase.length) {
+        toast('Ainda não há base carregada para baixar.', true);
+        return;
+      }
+
+      const pack = {
+        meta: Object.assign({}, APP.lastSyncMeta || APP.jsonMeta || {}, {
+          app: 'Control de Facturación',
+          tipo: 'JSON_LOCAL_BACKUP',
+          geradoEn: new Date().toLocaleString('pt-BR'),
+          totalRegistros: APP.ventasBase.length,
+          source: APP.ventasSource || 'LOCAL'
+        }),
+        ventas: APP.ventasBase || []
+      };
+      baixarArquivoJson(pack);
+      setJsonStatus('JSON baixado. Registros: ' + APP.ventasBase.length + '.');
+      toast('JSON baixado com a base atual.');
+    }
+
+    function abrirUploadJsonFacturacion() {
+      const input = document.getElementById('jsonFileInput');
+      input.value = '';
+      input.click();
+    }
+
+    function subirJsonFacturacion(input) {
+      const file = input && input.files ? input.files[0] : null;
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const pack = JSON.parse(reader.result);
+          aplicarJsonFacturacion(pack, true);
+          toast('JSON carregado como base local.');
+        } catch (err) {
+          toast('Não foi possível ler este JSON. Verifique se o arquivo é do Control de Facturación.', true);
+        }
+      };
+      reader.onerror = () => toast('Erro ao ler o arquivo JSON.', true);
+      reader.readAsText(file);
+    }
+
+    function aplicarJsonFacturacion(pack, salvarLocal) {
+      if (!pack || !Array.isArray(pack.ventas)) throw new Error('JSON inválido: falta a lista ventas.');
+
+      APP.ventasBase = dedupeVentasByVoucher(pack.ventas || []);
+      APP.ventasSource = 'JSON';
+      APP.jsonMeta = pack.meta || {};
+      APP.lastSyncMeta = pack.meta || {};
+      aplicarFiltrosLocais();
+
+      if (salvarLocal) salvarCacheLocal(APP.ventasBase, APP.lastSyncMeta);
+
+      updateSyncIndicator('warn', 'Falta atualizar', formatSyncTimeClient(APP.lastSyncMeta.lastSyncAt || APP.lastSyncMeta.geradoEn), 'Você está usando JSON/cache local. A planilha precisa ser atualizada para ficar verde.');
+      setJsonStatus('JSON local carregado. Registros: ' + APP.ventasBase.length + '.');
+    }
+
+    function setupJsonDesdeCache() {
+      try {
+        const raw = localStorage.getItem('factVentasCache') || localStorage.getItem('factJsonTemporal');
+        if (!raw) return;
+        const pack = JSON.parse(raw);
+        if (!pack || !Array.isArray(pack.ventas)) return;
+        APP.ventasBase = dedupeVentasByVoucher(pack.ventas || []);
+        APP.ventasSource = 'CACHE';
+        APP.jsonMeta = pack.meta || {};
+        APP.lastSyncMeta = pack.meta || {};
+        aplicarFiltrosLocais();
+        updateSyncIndicator('warn', 'Falta atualizar', formatSyncTimeClient(APP.lastSyncMeta.lastSyncAt || APP.lastSyncMeta.loadedAt || APP.lastSyncMeta.geradoEn), 'Cache local carregado. Buscando a planilha em segundo plano...');
+        setJsonStatus('Cache local carregado. Registros: ' + APP.ventasBase.length + '.');
+        mostrarAvisoBackground('Cache local carregado. A planilha será atualizada em segundo plano.');
+      } catch (err) {
+        localStorage.removeItem('factVentasCache');
+        localStorage.removeItem('factJsonTemporal');
+      }
+    }
+
+    function salvarCacheLocal(rows, meta) {
+      try {
+        localStorage.setItem('factVentasCache', JSON.stringify({ meta: meta || {}, ventas: rows || [] }));
+      } catch (e) {}
+    }
+
+    function markCacheAsFallback(msg) {
+      if (APP.ventasBase && APP.ventasBase.length) {
+        APP.ventasSource = APP.ventasSource || 'CACHE';
+        aplicarFiltrosLocais();
+        updateSyncIndicator('warn', 'Falta atualizar', formatSyncTimeClient(APP.lastSyncMeta && (APP.lastSyncMeta.lastSyncAt || APP.lastSyncMeta.loadedAt)), String(msg || 'Não foi possível atualizar. Usando base local.'));
+      } else {
+        updateSyncIndicator('warn', 'Falta atualizar', 'sem base', String(msg || 'Não foi possível carregar a planilha.'));
+      }
+      toast(msg || 'Falha ao atualizar a planilha.', true);
+    }
+
+    function toggleJsonMini() {
+      const card = document.getElementById('jsonMiniCard');
+      if (!card) return;
+      const minimized = card.classList.toggle('minimized');
+      const btn = card.querySelector('button.mini');
+      if (btn) btn.textContent = minimized ? 'Abrir' : 'Fechar';
+    }
+
+    function updateSyncIndicator(kind, title, last, detail) {
+      const dot = document.getElementById('syncDot');
+      const t = document.getElementById('syncTitle');
+      const l = document.getElementById('syncLast');
+      const d = document.getElementById('syncDetail');
+      if (dot) {
+        dot.classList.remove('ok', 'warn');
+        dot.classList.add(kind === 'ok' ? 'ok' : 'warn');
+      }
+      if (t) t.textContent = title || (kind === 'ok' ? 'Atualizada' : 'Falta atualizar');
+      if (l) l.textContent = last || '—';
+      if (d) d.textContent = detail || '';
+    }
+
+    function formatSyncTimeClient(v) {
+      const s = String(v || '').trim();
+      if (!s) return '';
+      let m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/);
+      if (m) return m[4] + ':' + m[5] + ' ' + m[1] + '/' + m[2];
+      m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+      if (m) return (m[4] || '00') + ':' + (m[5] || '00') + ' ' + m[3] + '/' + m[2];
+      return s;
+    }
+
+    function baixarArquivoJson(pack) {
+      const meta = pack.meta || {};
+      const nome = 'control_facturacion_' + (meta.mes || todayISO().slice(0, 7)) + '_' + (meta.periodo || meta.source || 'base').toString().toLowerCase() + '.json';
+      const blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nome;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 800);
+    }
+
+    function setJsonStatus(msg) {
+      const el = document.getElementById('jsonStatus');
+      if (el) el.textContent = msg;
+    }
+
+    function mostrarAvisoBackground(msg) {
+      const el = document.getElementById('backgroundStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function esconderAvisoBackground() {
+      const el = document.getElementById('backgroundStatus');
+      if (el) el.style.display = 'none';
+    }
+
+    function hasPagoOnDateClient(pagosJson, fechaISO) {
+      if (!fechaISO) return false;
+      const raw = String(pagosJson || '');
+      if (!raw) return false;
+      try {
+        const pagos = JSON.parse(raw);
+        if (!Array.isArray(pagos)) return false;
+        return pagos.some(p => fechaOnlyISOClient(p && p.fecha) === fechaISO);
+      } catch (err) {
+        return raw.indexOf(fechaISO) >= 0;
+      }
+    }
+
+    function fechaOnlyISOClient(v) {
+      if (!v) return '';
+      const s = String(v).trim();
+      let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+      m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+    }
+
+    function dedupeVentasByVoucher(rows) {
+      const map = {};
+      (rows || []).forEach(v => {
+        const key = String(v.Voucher || '').trim();
+        if (!key) return;
+
+        if (!map[key]) {
+          map[key] = v;
+          return;
+        }
+
+        const oldV = parseInt(map[key].Version || '0', 10);
+        const newV = parseInt(v.Version || '0', 10);
+        if (newV >= oldV) map[key] = v;
+      });
+
+      return Object.keys(map).map(k => map[k]);
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderCards();
+      renderTable();
+      renderPendientes();
+      setView(APP.view);
+    }
+
+    function renderDashboard() {
+      const rows = APP.ventas || [];
+      let total = rows.length, pendFact = 0, fact = 0, arca = 0, parcial = 0, sinPago = 0;
+
+      rows.forEach(v => {
+        if (v.Estado_Facturacion === 'Facturada') fact++;
+        else pendFact++;
+
+        if ((v.Estado_ARCA || 'Pendiente') === 'Pendiente') arca++;
+        if (String(v.Estado_Pago || '').toUpperCase() === 'PARCIAL') parcial++;
+        if (!v.Fecha_Pago || v.Mes_Pago === 'Sin pago registrado') sinPago++;
+      });
+
+      document.getElementById('mVentas').textContent = total;
+      document.getElementById('mPendFact').textContent = pendFact;
+      document.getElementById('mFacturadas').textContent = fact;
+      document.getElementById('mArca').textContent = arca;
+      document.getElementById('mParcial').textContent = parcial;
+      document.getElementById('mSinPago').textContent = sinPago;
+    }
+
+    function renderCards() {
+      const el = document.getElementById('cardsView');
+
+      if (!APP.ventas.length) {
+        el.innerHTML = `<div class="empty">Sin datos. Probá limpiar el filtro de mes o tocar “Actualizar ventas”.</div>`;
+        return;
+      }
+
+      el.innerHTML = APP.ventas.map(v => saleCard(v)).join('');
+    }
+
+    function renderPendientes() {
+      const el = document.getElementById('pendientesView');
+      if (!el) return;
+
+      const rows = (APP.ventas || []).filter(v => {
+        const facturaPend = v.Estado_Facturacion !== 'Facturada';
+        const arcaPend = (v.Estado_ARCA || 'Pendiente') === 'Pendiente';
+        const pagoParcial = String(v.Estado_Pago || '').toUpperCase() === 'PARCIAL';
+        const sinPago = !v.Fecha_Pago || v.Mes_Pago === 'Sin pago registrado';
+        return facturaPend || arcaPend || pagoParcial || sinPago;
+      });
+
+      if (!rows.length) {
+        el.innerHTML = `<div class="empty">No hay pendientes con los filtros actuales.</div>`;
+        return;
+      }
+
+      el.innerHTML = rows.map(v => saleCard(v)).join('');
+    }
+
+    function docInfo(v) {
+      const raw = String((v && (v.Titular_Doc || v.TitularDoc)) || '').trim();
+      const numeroFromCol = String((v && (v.Titular_Doc_Numero || v.Documento_Numero)) || '').trim();
+      const nacFromCol = String((v && (v.Titular_Nacionalidad || v.Nacionalidad)) || '').trim();
+      const fnacFromCol = String((v && (v.Titular_Fnac || v.Fecha_Nacimiento || v.Fnac)) || '').trim();
+      let cleaned = raw.replace(/\b(DNI|PASAPORTE|PASSAPORTE|PASS|DOC|DOCUMENTO|CI|RG|CPF)\b/ig, '').replace(/\s+/g, ' ').trim();
+      let numero = numeroFromCol;
+      let nacionalidad = nacFromCol;
+
+      if (!numero || !nacionalidad) {
+        const parts = cleaned.split(' ').filter(Boolean);
+        if (!nacionalidad && parts.length > 1) nacionalidad = parts[parts.length - 1];
+        if (!numero) numero = (nacionalidad ? parts.slice(0, -1) : parts).join(' ');
+      }
+
+      return { numero: numero || cleaned || raw, nacionalidad, fnac: fnacFromCol };
+    }
+
+
+    function copyTitularDoc(v) {
+      const d = docInfo(v || {});
+      return [v && v.Titular ? v.Titular : '', d.numero || ''].filter(Boolean).join(' - ');
+    }
+
+    function formatDocArca(v) {
+      const d = docInfo(v);
+      return `
+        <div class="inline-row">
+          <span>Doc: ${field(d.numero || '—', d.numero || '')}</span>
+          ${d.fnac ? `<span>Nac.: ${field(formatDateHuman(d.fnac), formatDateHuman(d.fnac))}</span>` : ''}
+          ${d.nacionalidad ? `<span class="nat-badge">${esc(d.nacionalidad)}</span>` : ''}
+        </div>
+      `;
+    }
+
+    function formatDateHuman(v) {
+      const s = String(v || '').trim();
+      if (!s) return '';
+      let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+      m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) return `${m[1]}/${m[2]}/${m[3]}`;
+      m = s.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+      if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+      return s;
+    }
+
+    function parseDateServiceText(s) {
+      s = String(s || '').trim();
+      let m = s.match(/^(\d{2}\/\d{2}\/\d{4})\s*-?\s*(.*)$/);
+      if (m) return { fecha: m[1], rest: m[2] };
+      m = s.match(/^(\d{4}-\d{2}-\d{2})\s*-?\s*(.*)$/);
+      if (m) return { fecha: formatDateHuman(m[1]), rest: m[2] };
+      return { fecha: 'Sin fecha', rest: s };
+    }
+
+    function parseServicios(v) {
+      const rawJson = String((v && v.Servicios_JSON) || '').trim();
+      if (rawJson) {
+        try {
+          const arr = JSON.parse(rawJson);
+          if (Array.isArray(arr)) {
+            return arr.map((x, i) => {
+              const fecha = formatDateHuman(x.fecha || x.Fecha || 'Sin fecha');
+              const servicio = String(x.servicio || x.Servicio || x.nombre || '').trim();
+              const horario = String(x.horario || x.Horario || '').trim();
+              const txt = [servicio, horario ? '— ' + horario : ''].filter(Boolean).join(' ');
+              return { id: serviceKey(fecha, servicio, horario, i), fecha, servicio, horario, text: txt || servicio || 'Servicio' };
+            }).filter(x => x.servicio || x.text);
+          }
+        } catch (err) {}
+      }
+
+      return String((v && v.Servicios) || '')
+        .split('|')
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map((line, i) => {
+          const d = parseDateServiceText(line);
+          const horarioMatch = d.rest.match(/\((\d{1,2}:\d{2})\)/);
+          const horario = horarioMatch ? horarioMatch[1] : '';
+          const servicio = d.rest.replace(/\s*\(\d{1,2}:\d{2}\)\s*/g, '').trim();
+          return { id: serviceKey(d.fecha, servicio, horario, i), fecha: d.fecha, servicio, horario, text: servicio + (horario ? ' — ' + horario : '') };
+        });
+    }
+
+    function serviceKey(fecha, servicio, horario, i) {
+      return [fecha || '', servicio || '', horario || '', String(i || 0)].join('::').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function formatServiciosPorDia(v, compact) {
+      const rows = parseServicios(v);
+      if (!rows.length) return '<span class="muted">—</span>';
+      const by = groupBy(rows, 'fecha');
+      return Object.keys(by).map(fecha => {
+        const lines = by[fecha].map(s => `<div class="service-line"><span class="dot">•</span><span>${esc(s.servicio || s.text)}${s.horario ? ` — ${esc(s.horario)}` : ''}</span></div>`).join('');
+        if (compact) return `<div><strong>${esc(fecha)}</strong> ${lines}</div>`;
+        return `<div class="day-box"><div class="day-title">${esc(fecha)}</div>${lines}</div>`;
+      }).join('');
+    }
+
+    function parsePagos(v) {
+      const raw = String((v && v.Pagos_Historial_JSON) || '').trim();
+      if (raw) {
+        try {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            return arr.map((p, i) => ({
+              id: payKey(p.fecha, p.metodo, p.moneda, p.monto, i),
+              fecha: formatDateHuman(p.fecha || ''),
+              metodo: String(p.metodo || '—').trim(),
+              moneda: String(p.moneda || 'ARS').trim(),
+              monto: String(p.monto || '').trim(),
+              equivARS: String(p.equivARS || '').trim(),
+              obs: String(p.obs || p.nota || p.observacion || '').trim(),
+              amountARS: toNumberClient(p.equivARS || (String(p.moneda || '').toUpperCase() === 'ARS' ? p.monto : ''))
+            })).filter(p => p.fecha || p.monto || p.metodo);
+          }
+        } catch (err) {}
+      }
+
+      return String((v && v.Pagos_Historial) || '')
+        .split('|')
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map((line, i) => {
+          const parts = line.split('·').map(x => x.trim());
+          const fecha = formatDateHuman(parts[0] || 'Sin fecha');
+          const metodo = parts[1] || '—';
+          const money = parts[2] || '';
+          const mm = money.match(/([A-Z]{2,3})\s*([\d.,]+)/i);
+          const moneda = mm ? mm[1].toUpperCase() : 'ARS';
+          const monto = mm ? mm[2] : money;
+          return { id: payKey(fecha, metodo, moneda, monto, i), fecha, metodo, moneda, monto, obs: '', amountARS: moneda === 'ARS' ? toNumberClient(monto) : 0 };
+        });
+    }
+
+    function payKey(fecha, metodo, moneda, monto, i) {
+      return [fecha || '', metodo || '', moneda || '', monto || '', String(i || 0)].join('::').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function formatPagosPorDia(v, withFact) {
+      const rows = parsePagos(v);
+      if (!rows.length) return '<span class="muted">Sin pago registrado</span>';
+      const by = groupBy(rows, 'fecha');
+      const facts = withFact ? getFacturasCliente(v) : [];
+      return Object.keys(by).map(fecha => {
+        const pills = by[fecha].map(p => `<span class="pay-pill"><span class="pay-method">${esc(p.metodo)}</span><span class="pay-amount">${esc(p.moneda)} ${esc(p.monto)}</span>${p.obs ? `<span class="pay-obs">Obs: ${esc(p.obs)}</span>` : ''}</span>`).join('');
+        const factRows = facts.filter(f => String(f.fechaPagos || '').indexOf(fecha) >= 0 || (f.pagos || []).some(pg => formatDateHuman(pg.fecha) === fecha));
+        const factTxt = factRows.length ? `<div class="muted">Servicios facturados: ${esc(factRows.map(f => f.serviciosTexto || '').filter(Boolean).join(' · '))}</div>` : '';
+        return `<div class="pay-row"><div class="pay-date">${esc(fecha)}</div><div><div class="pay-items">${pills}</div>${factTxt}</div></div>`;
+      }).join('');
+    }
+
+    function getFacturasCliente(v) {
+      const raw = String((v && v.Facturas_Cliente_JSON) || '').trim();
+      if (!raw) return [];
+      try { const arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; } catch (err) { return []; }
+    }
+
+    function facturedServiceKeys(v) {
+      const set = new Set();
+      getFacturasCliente(v).forEach(f => {
+        (f.servicios || []).forEach(s => {
+          if (s && s.id) set.add(String(s.id));
+        });
+      });
+      return set;
+    }
+
+    function getPaxArcaResumo(v) {
+      const ages = extractAges(v.Edades || '');
+      if (!ages.length) return `${esc(v.Cantidad_Pax || '0')} pax`;
+      const chd = ages.filter(x => x.age <= 15).length;
+      const adt = ages.filter(x => x.age >= 16).length;
+      return `${adt} ADT · ${chd} CHD`;
+    }
+
+    function extractAges(text) {
+      return String(text || '').split('|').map(x => x.trim()).filter(Boolean).map(x => {
+        const m = x.match(/([^:]+):\s*(\d+)/) || x.match(/(.+?)\s+(\d+)$/);
+        return m ? { name: m[1].trim(), age: parseInt(m[2], 10) } : null;
+      }).filter(Boolean);
+    }
+
+    function formatEdades(text) {
+      const ages = extractAges(text);
+      if (!ages.length) return '<span class="muted">—</span>';
+      return `<div class="age-lines">${ages.map(x => {
+        const cls = x.age <= 4 ? 'baby' : (x.age <= 15 ? 'child' : 'adult');
+        return `<div class="age-line ${cls}">${esc(x.name)} ${x.age}</div>`;
+      }).join('')}</div>`;
+    }
+
+    function groupBy(rows, key) {
+      return (rows || []).reduce((acc, r) => {
+        const k = r[key] || '—';
+        if (!acc[k]) acc[k] = [];
+        acc[k].push(r);
+        return acc;
+      }, {});
+    }
+
+    function toNumberClient(v) {
+      let s = String(v || '').trim();
+      if (!s) return 0;
+      s = s.replace(/[^\d,.-]/g, '');
+      if (s.indexOf(',') >= 0 && s.indexOf('.') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+      else if (s.indexOf(',') >= 0) s = s.replace(',', '.');
+      return Number(s) || 0;
+    }
+
+    function formatARS(n) {
+      n = Number(n || 0);
+      return 'ARS ' + Math.round(n).toLocaleString('es-AR');
+    }
+
+    function saleCard(v) {
+      const warn = v.Color_Alerta === 'AMARILLO' ? 'warn-row' : '';
+      const facturaBadge = v.Estado_Facturacion === 'Facturada'
+        ? `<span class="badge ok">✓ Facturada</span>`
+        : `<span class="badge warn">⚠ Pendiente factura</span>`;
+
+      const arcaBadge = v.Estado_ARCA === 'Autorizada'
+        ? `<span class="badge ok">✓ ARCA</span>`
+        : v.Estado_ARCA === 'No autorizada'
+          ? `<span class="badge bad">✕ ARCA</span>`
+          : `<span class="badge warn">ARCA pendiente</span>`;
+
+      const pagoBadge = pagoStatusBadge(v);
+      const doc = docInfo(v);
+      const factHist = getFacturasCliente(v);
+      const factMini = factHist.length ? `<div class="muted">Facturas: ${esc(factHist.map(f => f.numero || f.facturaId || '—').join(' · '))}</div>` : '';
+
+      return `
+        <article class="sale-card ${warn}">
+          <div class="sale-head">
+            <div>
+              <div class="voucher">${field(v.Voucher, v.Voucher)} <span class="badge gray">V${esc(v.Version || '')}</span></div>
+              <div class="pax-title">${field(v.Titular || 'Sin titular', copyTitularDoc(v))}</div>
+              <div class="doc">Doc: ${field(doc.numero || '—', doc.numero || '')} ${doc.nacionalidad ? `<span class="nat-badge">${esc(doc.nacionalidad)}</span>` : ''}</div>
+              <div class="doc">Emisión: ${esc(v.Fecha_Emision_Voucher || '—')}</div>
+            </div>
+            <div class="badges">
+              ${facturaBadge}
+              ${arcaBadge}
+              ${pagoBadge}
+            </div>
+          </div>
+
+          <div class="sale-body">
+            <div class="block full">
+              <div class="block-title">Servicios</div>
+              <div class="block-content">${formatServiciosPorDia(v, false)}</div>
+            </div>
+
+            <div class="block">
+              <div class="block-title">Pax / edades ARCA</div>
+              <div class="block-content">
+                <strong>${esc(getPaxArcaResumo(v))}</strong><br>
+                ${formatEdades(v.Edades || '')}
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="block-title">Factura cliente</div>
+              <div class="block-content">
+                <div class="inline-row">
+                  <span>${esc(v.Numero_Factura_Cliente || 'Sin número')}</span>
+                  ${v.Link_Factura_Cliente ? `<a href="${esc(v.Link_Factura_Cliente)}" target="_blank">Ver factura</a> ${copyBtn(v.Link_Factura_Cliente)}` : '<span class="muted">Sin archivo</span>'}
+                </div>
+                ${factMini}
+              </div>
+            </div>
+
+            <div class="block full">
+              <div class="block-title">Pagos</div>
+              <div class="block-content">${formatPagosPorDia(v, true)}</div>
+            </div>
+
+            <div class="block full">
+              <div class="money-row">
+                <div class="money-box">
+                  <strong>Total</strong>
+                  ${field(v.Valor_Total_Display || '—', v.Valor_Total_Display)}
+                </div>
+                <div class="money-box">
+                  <strong>Saldo pendiente</strong>
+                  ${field(v.Saldo_Display || 'Sin saldo pendiente', v.Saldo_Display)}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sale-actions">
+            <button onclick='openFacturaCliente(${jsonAttr(v)})'>📄 Factura</button>
+            ${v.Link_Voucher ? `<button class="secondary" onclick="window.open('${escAttr(v.Link_Voucher)}','_blank')">🔗 Voucher</button>` : ''}
+            <button class="secondary" onclick='openDetails(${jsonAttr(v)})'>👁 Ver</button>
+            <button class="secondary" onclick='copyVentaCompleta(${jsonAttr(v)})'>📋 Copiar</button>
+            ${APP.session && APP.session.isAdmin ? `<button class="danger" onclick="adminResetFactura('${escAttr(v.Voucher)}')">↩ Reset factura</button>` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    function pagoStatusBadge(v) {
+      const ep = String(v.Estado_Pago || '').toUpperCase();
+      const sinPago = !v.Fecha_Pago || v.Mes_Pago === 'Sin pago registrado';
+
+      if (sinPago) return `<span class="badge gray">Sin pago</span>`;
+      if (ep === 'PAGO') return `<span class="badge ok">Pago</span>`;
+      if (ep === 'PARCIAL') return `<span class="badge warn">Pago parcial</span>`;
+      return `<span class="badge warn">${esc(v.Estado_Pago || 'Pendiente')}</span>`;
+    }
+
+    function renderTable() {
+      const body = document.getElementById('ventasBody');
+
+      if (!APP.ventas.length) {
+        body.innerHTML = `<tr><td colspan="11">Sin datos. Probá limpiar el filtro de mes o tocar “Actualizar ventas”.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = APP.ventas.map(v => {
+        const warn = v.Color_Alerta === 'AMARILLO' ? 'warn' : '';
+        return `
+          <tr class="${warn}">
+            <td>${field(v.Voucher, v.Voucher)}<div class="muted">V${esc(v.Version || '')}</div></td>
+            <td>${field(v.Titular, v.Titular)}<div class="muted">Doc: ${field(v.Titular_Doc || '—', v.Titular_Doc || '')}</div></td>
+            <td>${field((v.Cantidad_Pax || '') + ' pax', v.Cantidad_Pax)}<div class="muted">${field(v.Edades || '—', v.Edades)}</div></td>
+            <td>${field(v.Servicios || '—', v.Servicios)}</td>
+            <td>${field(v.Pagos_Historial || 'Sin pago registrado', v.Pagos_Historial)}<div class="muted">${field(v.Estado_Pago || '', v.Estado_Pago)}</div></td>
+            <td>${field(v.Saldo_Display || 'Sin saldo pendiente', v.Saldo_Display)}</td>
+            <td>${field(v.Valor_Total_Display || '—', v.Valor_Total_Display)}</td>
+            <td>${v.Estado_Facturacion === 'Facturada' ? '<span class="badge ok">Facturada</span>' : '<span class="badge warn">Pendiente</span>'}<div class="muted">${field(v.Numero_Factura_Cliente || 'Sin número', v.Numero_Factura_Cliente)}</div></td>
+            <td>${arcaBadgeText(v)} ${copyBtn(v.Estado_ARCA || '')}</td>
+            <td>${v.Link_Voucher ? `<a href="${esc(v.Link_Voucher)}" target="_blank">Abrir voucher</a> ${copyBtn(v.Link_Voucher)}` : '—'}</td>
+            <td>
+              <div class="sale-actions">
+                <button onclick='openFacturaCliente(${jsonAttr(v)})'>Factura</button>
+                <button class="secondary" onclick='openDetails(${jsonAttr(v)})'>Detalles</button>
+                <button class="secondary" onclick='copyVentaCompleta(${jsonAttr(v)})'>Copiar todo</button>
+                ${APP.session && APP.session.isAdmin ? `<button class="danger" onclick="adminResetFactura('${escAttr(v.Voucher)}')">Reset</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function arcaBadgeText(v) {
+      if (v.Estado_ARCA === 'Autorizada') return `<span class="badge ok">ARCA OK</span>`;
+      if (v.Estado_ARCA === 'No autorizada') return `<span class="badge bad">No autorizada</span>`;
+      return `<span class="badge warn">${esc(v.Estado_ARCA || 'Pendiente')}</span>`;
+    }
+
+    function setView(view) {
+      APP.view = view;
+      localStorage.setItem('factView', view);
+      document.getElementById('cardsView').classList.toggle('hidden', view !== 'cards');
+      document.getElementById('tableView').classList.toggle('hidden', view !== 'table');
+    }
+
+    function field(label, value) {
+      return `<span class="copy-group"><span>${esc(label || '')}</span>${copyBtn(value || '')}</span>`;
+    }
+
+    function copyBtn(value) {
+      const val = String(value == null ? '' : value);
+      if (!val) return '';
+      return `<button type="button" class="mini" onclick='event.stopPropagation(); copyText(${jsonAttr(val)})'>Copiar</button>`;
+    }
+
+    function copyText(txt) {
+      txt = String(txt || '');
+      if (!txt) return;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt)
+          .then(() => toast('Copiado.'))
+          .catch(() => copyTextFallback(txt));
+      } else {
+        copyTextFallback(txt);
+      }
+    }
+
+    function copyTextFallback(txt) {
+      let ta = null;
+      try {
+        ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', 'readonly');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const copied = document.execCommand('copy');
+        if (!copied) throw new Error('execCommand retornou falso');
+        toast('Copiado.');
+      } catch (err) {
+        toast('No se pudo copiar automáticamente. Seleccioná el texto manualmente.', true);
+      } finally {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+      }
+    }
+
+    function copyVentaCompleta(v) {
+      const text = [
+        'Voucher: ' + (v.Voucher || ''),
+        'Titular: ' + (v.Titular || ''),
+        'Documento titular: ' + (v.Titular_Doc || ''),
+        'Pax: ' + (v.Cantidad_Pax || ''),
+        'Edades: ' + (v.Edades || ''),
+        'Servicios: ' + (v.Servicios || ''),
+        'Pagos: ' + (v.Pagos_Historial || ''),
+        'Saldo: ' + (v.Saldo_Display || ''),
+        'Total: ' + (v.Valor_Total_Display || ''),
+        'Estado pago: ' + (v.Estado_Pago || ''),
+        'Estado factura: ' + (v.Estado_Facturacion || ''),
+        'ARCA: ' + (v.Estado_ARCA || ''),
+        'Link voucher: ' + (v.Link_Voucher || '')
+      ].join('\n');
+      copyText(text);
+    }
+
+    function openDetails(v) {
+      const facts = getFacturasCliente(v);
+      const factHtml = facts.length ? facts.map(f => `
+        <div class="fact-history-item">
+          ✓ <strong>${esc(f.numero || f.facturaId || 'Factura')}</strong>
+          ${f.valorARS ? ` — ${esc(f.valorARS)}` : ''}<br>
+          <span class="muted">${esc(f.serviciosTexto || 'Sin servicios vinculados')}</span>
+        </div>
+      `).join('') : '<div class="muted">Todavía no hay servicios marcados como facturados.</div>';
+
+      const pending = parseServicios(v).filter(s => !facturedServiceKeys(v).has(s.id));
+      const pendingHtml = pending.length
+        ? pending.map(s => `<div class="service-line"><span class="dot">□</span><span>${esc(s.fecha)} - ${esc(s.servicio)}${s.horario ? ` — ${esc(s.horario)}` : ''}</span></div>`).join('')
+        : '<span class="muted">Sin servicios pendientes.</span>';
+
+      const html = `
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+          <h2>Detalle de venta</h2>
+          <button class="secondary" onclick="closeSidePanel()">Cerrar</button>
+        </div>
+        <div class="card">
+          <div class="modal-summary">
+            <div class="summary-box"><label>Voucher</label>${field(v.Voucher, v.Voucher)}</div>
+            <div class="summary-box"><label>Titular</label>${field(v.Titular, v.Titular)}</div>
+            <div class="summary-box"><label>Documento / Nacionalidad</label>${formatDocArca(v)}</div>
+            <div class="summary-box"><label>Pax ARCA</label><strong>${esc(getPaxArcaResumo(v))}</strong><br>${formatEdades(v.Edades || '')}</div>
+          </div>
+
+          <div class="summary-box" style="margin-bottom:12px">
+            <label>Servicios por día</label>
+            ${formatServiciosPorDia(v, false)}
+          </div>
+
+          <div class="summary-box" style="margin-bottom:12px">
+            <label>Pagos por día</label>
+            ${formatPagosPorDia(v, true)}
+          </div>
+
+          <div class="summary-box" style="margin-bottom:12px">
+            <label>Ya facturado</label>
+            ${factHtml}
+          </div>
+
+          <div class="pending-total">Pendiente de factura: ${esc(v.Saldo_Display || 'Revisar pagos/servicios pendientes')}</div>
+          <div class="summary-box" style="margin-bottom:12px">
+            <label>Servicios pendientes</label>
+            ${pendingHtml}
+          </div>
+
+          <div class="modal-summary">
+            <div class="summary-box"><label>Total</label>${field(v.Valor_Total_Display || '—', v.Valor_Total_Display)}</div>
+            <div class="summary-box"><label>Saldo</label>${field(v.Saldo_Display || 'Sin saldo pendiente', v.Saldo_Display)}</div>
+            <div class="summary-box"><label>Estado pago</label>${field(v.Estado_Pago || '', v.Estado_Pago)}</div>
+            <div class="summary-box"><label>ARCA</label>${field(v.Estado_ARCA || '', v.Estado_ARCA)}</div>
+          </div>
+          <br>
+          <button onclick='copyVentaCompleta(${jsonAttr(v)})'>Copiar todo</button>
+        </div>
+      `;
+      document.getElementById('sideContent').innerHTML = html;
+      document.getElementById('sidePanelBg').style.display = 'flex';
+    }
+
+    function closeSidePanel(e) {
+      if (e && e.target && e.target.id !== 'sidePanelBg') return;
+      document.getElementById('sidePanelBg').style.display = 'none';
+    }
+
+    function clearFilters() {
+      document.getElementById('fMes').value = '';
+      document.getElementById('fFechaDia').value = '';
+      document.getElementById('fTipoDia').value = 'PAGOS';
+      document.getElementById('fQ').value = '';
+      document.getElementById('fEstadoFactura').value = '';
+      document.getElementById('fEstadoPago').value = '';
+      document.getElementById('fArca').value = '';
+      loadVentas();
+    }
+
+    function openFacturaCliente(v) {
+      APP.currentFacturaVenta = v;
+      document.getElementById('fcVentaJson').value = JSON.stringify(v || {});
+      document.getElementById('fcVoucher').value = v.Voucher;
+      document.getElementById('fcTitular').value = v.Titular;
+      document.getElementById('fcTitularDoc').value = v.Titular_Doc || '';
+      document.getElementById('fcVoucherLabel').innerHTML = field(v.Voucher, v.Voucher);
+      document.getElementById('fcTitularLabel').innerHTML = field(v.Titular, v.Titular);
+      document.getElementById('fcDocLabel').innerHTML = formatDocArca(v);
+      document.getElementById('fcTotalLabel').innerHTML = `Total: ${field(v.Valor_Total_Display || '—', v.Valor_Total_Display)}<br>Saldo: ${field(v.Saldo_Display || 'Sin saldo pendiente', v.Saldo_Display)}`;
+      document.getElementById('fcServiciosLabel').innerHTML = formatServiciosPorDia(v, true);
+      document.getElementById('fcPagosLabel').innerHTML = formatPagosPorDia(v, true);
+      document.getElementById('fcUsuarioView').value = getUser();
+
+      document.getElementById('fcNumero').value = '';
+      document.getElementById('fcFecha').value = todayISO();
+      document.getElementById('fcArca').value = v.Estado_ARCA === 'Autorizada' ? 'SI' : 'NO';
+      document.getElementById('fcValorFactura').value = '';
+      document.getElementById('fcExtraPosnet').value = '';
+      document.getElementById('fcObs').value = '';
+      document.getElementById('fcFile').value = '';
+      document.getElementById('fcFileName').textContent = '';
+      APP.fcFile = null;
+
+      renderFacturaSelection(v);
+      document.getElementById('modalClienteBg').style.display = 'flex';
+    }
+
+    function renderFacturaSelection(v) {
+      const facts = getFacturasCliente(v);
+      const factured = facturedServiceKeys(v);
+      const servicios = parseServicios(v);
+      const pagos = parsePagos(v);
+
+      const hist = facts.length ? facts.map(f => `
+        <div class="fact-history-item">
+          ✓ ${esc((f.serviciosTexto || 'Servicios facturados'))}${f.numero ? ` — Factura ${esc(f.numero)}` : ''}${f.valorARS ? ` — ${esc(f.valorARS)}` : ''}
+        </div>
+      `).join('') : '<div class="muted">Sin servicios facturados todavía.</div>';
+
+      const pending = servicios.filter(s => !factured.has(s.id));
+      const pendingTotal = pagos.reduce((sum, p) => sum + (p.amountARS || 0), 0);
+      document.getElementById('fcFacturacionResumen').innerHTML = `
+        <label>Resumen rápido</label>
+        <div>${hist}</div>
+        <div class="pending-total">Pendiente de factura: ${formatARS(pendingTotal)}</div>
+        <div class="muted">Los servicios ya facturados quedan bloqueados para evitar duplicar factura.</div>
+      `;
+
+      document.getElementById('fcServiciosSeleccion').innerHTML = servicios.length ? servicios.map(s => {
+        const disabled = factured.has(s.id);
+        return `<label class="select-item ${disabled ? 'disabled' : ''}">
+          <input type="checkbox" class="fc-servicio-check" value="${escAttr(s.id)}" ${disabled ? 'disabled' : ''} data-item='${jsonAttr(s)}'>
+          <span>${disabled ? '✓ Ya facturado — ' : ''}${esc(s.fecha)} • ${esc(s.servicio)}${s.horario ? ` — ${esc(s.horario)}` : ''}</span>
+        </label>`;
+      }).join('') : '<div class="muted">Sin servicios para seleccionar.</div>';
+
+      document.getElementById('fcPagosSeleccion').innerHTML = pagos.length ? pagos.map(p => `
+        <label class="select-item">
+          <input type="checkbox" class="fc-pago-check" value="${escAttr(p.id)}" data-amount="${p.amountARS || 0}" data-item='${jsonAttr(p)}' onchange="updateFacturaAmountFromSelection()">
+          <span>${esc(p.fecha)} • ${esc(p.metodo)} • ${esc(p.moneda)} ${esc(p.monto)}${p.obs ? ` • Obs: ${esc(p.obs)}` : ''}</span>
+        </label>
+      `).join('') : '<div class="muted">Sin pagos para seleccionar.</div>';
+
+      document.querySelectorAll('.fc-servicio-check').forEach(ch => ch.addEventListener('change', updateFacturaAmountFromSelection));
+      const extra = document.getElementById('fcExtraPosnet');
+      if (extra) extra.oninput = updateFacturaAmountFromSelection;
+      updateFacturaAmountFromSelection();
+    }
+
+    function getFacturaSelection() {
+      const servicios = Array.from(document.querySelectorAll('.fc-servicio-check:checked')).map(ch => JSON.parse(ch.dataset.item || '{}'));
+      const pagos = Array.from(document.querySelectorAll('.fc-pago-check:checked')).map(ch => JSON.parse(ch.dataset.item || '{}'));
+      return { servicios, pagos };
+    }
+
+    function updateFacturaAmountFromSelection() {
+      const pagos = Array.from(document.querySelectorAll('.fc-pago-check:checked'));
+      const totalPagos = pagos.reduce((sum, ch) => sum + toNumberClient(ch.dataset.amount || '0'), 0);
+      const extra = toNumberClient(document.getElementById('fcExtraPosnet').value || '0');
+      const input = document.getElementById('fcValorFactura');
+      if (input && !input.dataset.manual) input.value = totalPagos || extra ? Math.round(totalPagos + extra) : '';
+    }
+
+    function closeClienteModal() {
+      document.getElementById('modalClienteBg').style.display = 'none';
+    }
+
+    function setupKeyboardShortcuts() {
+      const q = document.getElementById('fQ');
+      if (q && !q.dataset.enterReady) {
+        q.dataset.enterReady = '1';
+        q.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            aplicarFiltrosLocais();
+          }
+        });
+      }
+
+      if (!document.body.dataset.shortcutReady) {
+        document.body.dataset.shortcutReady = '1';
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            closeClienteModal();
+            closeSidePanel();
+          }
+        });
+      }
+    }
+
+    function setupDrop() {
+      const drop = document.getElementById('fcDrop');
+      const input = document.getElementById('fcFile');
+
+      drop.addEventListener('click', () => input.click());
+      input.addEventListener('change', () => {
+        APP.fcFile = input.files[0] || null;
+        document.getElementById('fcFileName').textContent = APP.fcFile ? APP.fcFile.name : '';
+      });
+
+      drop.addEventListener('dragover', e => {
+        e.preventDefault();
+        drop.classList.add('active');
+      });
+
+      drop.addEventListener('dragleave', () => drop.classList.remove('active'));
+
+      drop.addEventListener('drop', e => {
+        e.preventDefault();
+        drop.classList.remove('active');
+        APP.fcFile = e.dataTransfer.files[0] || null;
+        document.getElementById('fcFileName').textContent = APP.fcFile ? APP.fcFile.name : '';
+      });
+    }
+
+    async function saveFacturaCliente() {
+      const filePayload = APP.fcFile ? await readFilePayload(APP.fcFile) : {};
+
+      const payload = {
+        usuario: getUser(),
+        voucher: document.getElementById('fcVoucher').value,
+        titular: document.getElementById('fcTitular').value,
+        titularDoc: document.getElementById('fcTitularDoc').value,
+        numeroFactura: document.getElementById('fcNumero').value,
+        fechaFactura: document.getElementById('fcFecha').value,
+        autorizadoArca: document.getElementById('fcArca').value,
+        valorFacturaARS: document.getElementById('fcValorFactura').value,
+        extraPosnetARS: document.getElementById('fcExtraPosnet').value,
+        seleccionFactura: getFacturaSelection(),
+        serviciosFacturadosJson: JSON.stringify(getFacturaSelection().servicios || []),
+        pagosFacturadosJson: JSON.stringify(getFacturaSelection().pagos || []),
+        observaciones: document.getElementById('fcObs').value,
+        ...filePayload
+      };
+
+      if (!payload.seleccionFactura.servicios.length) {
+        return toast('Seleccioná al menos un servicio para vincular a esta factura.', true);
+      }
+
+      if (!payload.seleccionFactura.pagos.length) {
+        return toast('Seleccioná al menos un pago para calcular/vincular esta factura.', true);
+      }
+
+      toast('Guardando factura...');
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.ok) return toast(res.error, true);
+          toast('Factura guardada correctamente.');
+          closeClienteModal();
+          mostrarAvisoBackground('Factura guardada. Actualizando datos de la planilla en segundo plano...');
+          loadVentas({ forceRemote: true, background: true });
+        })
+        .withFailureHandler(err => toast(err.message || err, true))
+        .uploadFacturaCliente(payload);
+    }
+
+    function savePrestador() {
+      const payload = {
+        usuario: getUser(),
+        prestador: document.getElementById('pPrestador').value,
+        cuit: document.getElementById('pCuit').value,
+        razonSocial: document.getElementById('pRazon').value,
+        nombreComercial: document.getElementById('pComercial').value,
+        email: document.getElementById('pEmail').value,
+        whatsapp: document.getElementById('pWhatsapp').value,
+        observaciones: document.getElementById('pObs').value,
+        activo: 'SI'
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.ok) return toast(res.error, true);
+          toast('Prestador guardado.');
+          mostrarAvisoBackground('Prestador guardado. Actualizando datos en segundo plano...');
+          boot();
+        })
+        .withFailureHandler(err => toast(err.message || err, true))
+        .crearPrestador(payload);
+    }
+
+    async function saveFacturaPrestador() {
+      const f1 = document.getElementById('fpFilePrestador').files[0] || null;
+      const f2 = document.getElementById('fpFileNuestra').files[0] || null;
+
+      const p1 = f1 ? await readFilePayload(f1, 'Prestador') : {};
+      const p2 = f2 ? await readFilePayload(f2, 'Nuestra') : {};
+
+      const payload = {
+        usuario: getUser(),
+        prestador: document.getElementById('fpPrestador').value,
+        numeroFacturaPrestador: document.getElementById('fpNumero').value,
+        fechaFacturaPrestador: document.getElementById('fpFecha').value,
+        valorARS: document.getElementById('fpValor').value,
+        vouchersRelacionados: document.getElementById('fpVouchers').value,
+        serviciosRelacionados: document.getElementById('fpServicios').value,
+        facturaNuestraEmitida: document.getElementById('fpNuestraEmitida').value,
+        numeroFacturaNuestra: document.getElementById('fpNuestraNumero').value,
+        observaciones: document.getElementById('fpObs').value,
+        ...p1,
+        ...p2
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res.ok) return toast(res.error, true);
+          toast('Factura de prestador guardada.');
+          mostrarAvisoBackground('Factura de prestador guardada. Los datos reales quedaron en la planilla.');
+          setTimeout(esconderAvisoBackground, 4200);
+        })
+        .withFailureHandler(err => toast(err.message || err, true))
+        .uploadFacturaPrestador(payload);
+    }
+
+    function readFilePayload(file, type) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          if (type === 'Prestador') {
+            resolve({ filePrestadorDataUrl: reader.result, filePrestadorName: file.name, filePrestadorMime: file.type });
+          } else if (type === 'Nuestra') {
+            resolve({ fileNuestraDataUrl: reader.result, fileNuestraName: file.name, fileNuestraMime: file.type });
+          } else {
+            resolve({ fileDataUrl: reader.result, fileName: file.name, mimeType: file.type });
+          }
+        };
+
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function toggleLang() {
+      APP.lang = APP.lang === 'ES' ? 'PT' : 'ES';
+      if (APP.lang === 'PT') {
+        document.getElementById('appTitle').textContent = 'Controle de Faturamento';
+        toast('Idioma visual: Português. Os dados continuam sendo salvos em espanhol.');
+      } else {
+        document.getElementById('appTitle').textContent = 'Control de Facturación';
+        toast('Idioma visual: Español.');
+      }
+    }
+
+    function toast(msg, isError) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.background = isError ? '#991b1b' : '#111827';
+      el.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.style.display = 'none', 5200);
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escAttr(s) {
+      return esc(s).replace(/'/g, '&#39;');
+    }
+
+    function jsonAttr(v) {
+      return JSON.stringify(v).replace(/'/g, "&apos;");
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function toInputDate(v) {
+      if (!v) return '';
+      const s = String(v);
+      let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+      m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      return '';
+    }
+  </script>
+
+
+
+</body></html>
